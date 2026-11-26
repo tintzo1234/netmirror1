@@ -1,12 +1,13 @@
 'use client';
+export const dynamic = 'force-dynamic';
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
 import { getMovieById, getEpisodesByMovie, logWatchHistory } from '@/lib/firestore';
 import { FaArrowLeft, FaDownload, FaPlay } from 'react-icons/fa';
-import dynamic from 'next/dynamic';
+import dynamicComponent from 'next/dynamic';
 
-const ReactPlayer = dynamic(() => import('react-player'), { ssr: false });
+const ReactPlayer = dynamicComponent(() => import('react-player'), { ssr: false });
 
 export default function WatchPage() {
   const { user, loading } = useAuth();
