@@ -695,7 +695,6 @@ export default function WatchPage() {
             /* GOOGLE DRIVE / IFRAME PLAYER */
             <div className="w-full h-full relative">
               <iframe
-                key={embedUrl}
                 src={embedUrl}
                 allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
                 allowFullScreen
