@@ -28,7 +28,7 @@ export default function WatchPage() {
   useEffect(() => {
     if (!id || !user) return;
     async function load() {
-      const m = await getMovieById(id);
+      const m: any = await getMovieById(id);
       setMovie(m);
       if (m?.type === 'series') {
         const eps = await getEpisodesByMovie(id);
