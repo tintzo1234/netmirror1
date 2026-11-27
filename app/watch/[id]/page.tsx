@@ -80,6 +80,8 @@ export default function WatchPage() {
   // Player controls state (for HTML5 video)
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const playerContainerRef = useRef<HTMLDivElement | null>(null);
+  const targetSeekTimeRef = useRef<number | null>(null);
+  const wasPlayingRef = useRef<boolean>(false);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [duration, setDuration] = useState<number>(0);
@@ -198,14 +200,17 @@ export default function WatchPage() {
       return;
     }
 
+    targetSeekTimeRef.current = savedTime;
+    wasPlayingRef.current = wasPlaying;
     setCurrentTrackIndex(index);
     setShowAudioMenu(false);
     triggerNotice(`Audio: ${availableTracks[index].language}`);
 
-    // Reapply time after switch
+    // Reapply time after switch (fallback if metadata was already loaded)
     setTimeout(() => {
-      if (videoRef.current && savedTime > 0) {
-        videoRef.current.currentTime = savedTime;
+      if (videoRef.current && targetSeekTimeRef.current !== null && targetSeekTimeRef.current > 0) {
+        videoRef.current.currentTime = targetSeekTimeRef.current;
+        targetSeekTimeRef.current = null;
         if (wasPlaying) videoRef.current.play().catch(() => {});
       }
     }, 250);
@@ -500,6 +505,14 @@ export default function WatchPage() {
                 onLoadedMetadata={() => {
                   if (videoRef.current) {
                     setDuration(videoRef.current.duration || 0);
+                    // Restore playback position seamlessly after audio track switch
+                    if (targetSeekTimeRef.current !== null && targetSeekTimeRef.current > 0) {
+                      videoRef.current.currentTime = targetSeekTimeRef.current;
+                      targetSeekTimeRef.current = null;
+                      if (wasPlayingRef.current) {
+                        videoRef.current.play().catch(() => {});
+                      }
+                    }
                     // Check for native embedded audio tracks if available
                     const el = videoRef.current as any;
                     if (el && el.audioTracks && el.audioTracks.length > 1) {
